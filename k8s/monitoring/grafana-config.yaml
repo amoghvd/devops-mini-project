@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: simple-devops
+data:
+  datasources/prometheus.yml: "# Grafana datasource provisioning: Prometheus is added\
+    \ automatically.\napiVersion: 1\ndatasources:\n  - name: Prometheus\n    type:\
+    \ prometheus\n    access: proxy\n    url: http://prometheus:9090\n    isDefault:\
+    \ true\n    editable: true\n"
+  dashboards/dashboards.yml: "# Grafana dashboard provisioning: \"Counter overview\"\
+    \ loads automatically.\napiVersion: 1\nproviders:\n  - name: \"counter\"\n   \
+    \ orgId: 1\n    folder: \"\"\n    type: file\n    disableDeletion: true\n    editable:\
+    \ true\n    options:\n      path: /var/lib/grafana/dashboards\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: simple-devops
+data:
+  counter-overview.json: '{"panels":[{"fieldConfig":{"defaults":{"mappings":[{"options":{"0":{"text":"DOWN"},"1":{"text":"UP"}},"type":"value"}],"thresholds":{"mode":"absolute","steps":[{"color":"red","value":0},{"color":"green","value":1}]}}},"gridPos":{"h":8,"w":8,"x":0,"y":0},"id":1,"options":{"colorMode":"background","graphMode":"none","justifyMode":"center"},"targets":[{"expr":"app_up","refId":"A"}],"title":"Counter
+    up","type":"stat"},{"gridPos":{"h":8,"w":16,"x":8,"y":0},"id":2,"options":{"colorMode":"value","graphMode":"none","justifyMode":"center"},"targets":[{"expr":"visits_total","refId":"A"}],"title":"Total
+    visits","type":"stat"},{"gridPos":{"h":8,"w":12,"x":0,"y":8},"id":3,"targets":[{"expr":"rate(visits_total[1m])","refId":"A"}],"title":"Visits
+    per second","type":"timeseries"},{"gridPos":{"h":8,"w":12,"x":12,"y":8},"id":4,"targets":[{"expr":"rate(http_requests_total[1m])","refId":"A"}],"title":"HTTP
+    requests per second","type":"timeseries"}],"schemaVersion":39,"tags":["counter","devops-simple"],"timezone":"browser","title":"Counter
+    overview","uid":"counter-overview","version":1}'
