@@ -1,0 +1,64 @@
+# Counter Deployment: 2 replicas. The visit count lives on an
+# emptyDir volume at /data, shared by the container's restarts
+# within one pod. Replace your-dockerhub-user with your Docker Hub
+# username; the CI workflow rewrites this line to the pushed SHA.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: counter
+  namespace: simple-devops
+  labels:
+    app: counter
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: counter
+  template:
+    metadata:
+      labels:
+        app: counter
+    spec:
+      containers:
+        - name: counter
+          image: your-dockerhub-user/counter-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: counter-config
+                  key: PORT
+            - name: VISITS_FILE
+              valueFrom:
+                configMapKeyRef:
+                  name: counter-config
+                  key: VISITS_FILE
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
