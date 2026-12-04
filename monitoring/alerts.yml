@@ -1,0 +1,18 @@
+# Alert rules for the Counter app.
+groups:
+  - name: counter
+    rules:
+      - alert: CounterDown
+        expr: app_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Counter app is down (no successful scrape for 1 minute)"
+      - alert: CounterNoVisits
+        expr: increase(visits_total[10m]) == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No visits in the last 10 minutes (app may be up but unreachable)"
