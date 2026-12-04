@@ -1,0 +1,49 @@
+# Whole stack on one machine: Counter app + Prometheus + Grafana.
+#   docker compose up -d --build
+#   App:        http://localhost:8080/      (visit count, pod name, uptime)
+#   Prometheus: http://localhost:9090   (query: visits_total, app_up)
+#   Grafana:    http://localhost:3000  (admin / admin, "Counter overview")
+#   docker compose down
+services:
+  counter:
+    build: .
+    environment:
+      PORT: "8080"
+      VISITS_FILE: /data/visits.txt
+    volumes:
+      - counter-data:/data
+    ports:
+      - "8080:8080"
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - counter
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  counter-data:
+  prometheus-data:
+  grafana-data:
