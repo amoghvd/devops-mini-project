@@ -1,0 +1,11 @@
+# Grafana dashboard provisioning: "Counter overview" loads automatically.
+apiVersion: 1
+providers:
+  - name: "counter"
+    orgId: 1
+    folder: ""
+    type: file
+    disableDeletion: true
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards
