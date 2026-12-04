@@ -1,0 +1,21 @@
+# Public entry point: http://counter.local/ -> the counter Service.
+# Needs an ingress controller (e.g. ingress-nginx) and an entry for
+# counter.local pointing at the cluster in /etc/hosts.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: counter
+  namespace: simple-devops
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: counter.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: counter
+                port:
+                  number: 8080
