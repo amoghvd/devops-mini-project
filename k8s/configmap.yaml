@@ -1,0 +1,9 @@
+# Non-secret configuration for the Counter app.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: counter-config
+  namespace: simple-devops
+data:
+  PORT: "8080"
+  VISITS_FILE: /data/visits.txt
