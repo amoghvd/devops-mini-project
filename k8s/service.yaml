@@ -1,0 +1,15 @@
+# One Service on 8080: the app and its /metrics share the port.
+apiVersion: v1
+kind: Service
+metadata:
+  name: counter
+  namespace: simple-devops
+  labels:
+    app: counter
+spec:
+  selector:
+    app: counter
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
